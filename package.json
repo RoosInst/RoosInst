@@ -41,6 +41,6 @@
     "tiny-slider": "^2.9.4"
   },
   "devDependencies": {
-    "astro": "7.4.10"
+    "astro": "7.4.14"
   }
 }
