@@ -30,6 +30,9 @@ import Base from '../layouts/Base.astro';
       })
     });
   </script>
+    <!-- Must run before roos.min.js loads Google's cse.js (reads window.__gcse once). -->
+    <script is:inline src="/js/site-search.js?v2"></script>
+    <link rel="stylesheet" type="text/css" href="/css/site-search.css?v1" />
   </Fragment>
     <!-- ==========================
     	BREADCRUMB - START
@@ -46,8 +49,8 @@ import Base from '../layouts/Base.astro';
     <!-- ==========================
     	BREADCRUMB - END
     =========================== -->
-    <section id="content" class="container" style="padding-bottom: 300px;">
-      <form id="search" class="" name="search" method="POST" action="#" onsubmit="searchBar(); return false;">
+    <section id="content" class="container site-search">
+      <form id="search" name="search" method="GET" action="/search.html" onsubmit="return roosSiteSearch();">
         <div class="form-group" style="margin-bottom: 0;">
           <div class="input-group">
             <div class="input-group-btn search-panel">
@@ -60,10 +63,9 @@ import Base from '../layouts/Base.astro';
                 <li><a href="#">Web</a></li>
               </ul>
             </div><!-- /btn-group -->
-            <input type="hidden" name="search_param" value="web" id="search_param">
-            <input type="text" class="searchTable form-control" id="query" placeholder="Search" required="">
-            <span onclick="searchBar(); return false;" class="input-group-btn"><button style="margin-top: 0;"
-                class="btn btn-primary" type="button" title="Search"><i class="fa fa-search"
+            <input type="text" class="searchTable form-control" id="query" name="query" placeholder="Search" required="">
+            <span class="input-group-btn"><button style="margin-top: 0;"
+                class="btn btn-primary" type="submit" title="Search"><i class="fa fa-search"
                   aria-hidden="true"></i></button></span>
           </div>
         </div>
@@ -71,21 +73,24 @@ import Base from '../layouts/Base.astro';
           <strong>Oops!</strong> Search for something.
         </div>
       </form>
-      <div id="search-results"></div>
+      <div id="search-results">
+        <div id="docs-results" class="search-section hidden" aria-live="polite"></div>
+        <div class="search-section">
+          <div class="gcse-searchresults-only" data-gname="roos-web" data-queryParameterName="query"
+            data-linkTarget="_self" data-webSearchResultSetSize="10"></div>
+        </div>
+      </div>
     </section>
     <script is:inline>
-      $(document).ready(function (e) {
+      $(document).ready(function () {
         $('.search-panel .dropdown-menu').find('a').click(function (e) {
           e.preventDefault();
-          var concept = $(this).html();
-          $('.search-panel span#search_concept').html(concept);
+          $('.search-panel span#search_concept').text($(this).text());
+          // Re-run the current query in the chosen scope.
+          if ($('#query').val()) {
+            roosSiteSearch();
+          }
         });
-      });
-      window.addEventListener("load", function () {
-        queryString = window.location.search;
-        const urlParams = new URLSearchParams(queryString);
-
-        goSearch5(null, null, urlParams.get('query'));
       });
     </script>
 </Base>
