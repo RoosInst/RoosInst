@@ -446,18 +446,35 @@ function logout() {
     getEl('#newuser')?.classList.remove('hidden');
 }
 
+// Finds a docs search box. On Domino pages the whole page sits inside
+// Domino's own <form>, and a <form> nested in another form is dropped by the
+// browser, so document.docsSearch can be undefined even though its <input>
+// is on the page. Look in the form first, then by id.
+function findSearchInput(formName, ids) {
+    const form = window.document[formName];
+    for (const id of ids) {
+        if (form && form[id] && form[id].value !== undefined) return form[id];
+    }
+    for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) return el;
+    }
+    return null;
+}
+
 function goSearch() {
-    const docSearch = window.document.docsSearch;
-    const searchPhrase = docSearch.query.value.toString();
+    const input = findSearchInput('docsSearch', ['query']);
+    if (!input) return true;
+    const searchPhrase = input.value.toString();
     if (searchPhrase === '') {
         getEl('#searchFail')?.classList.remove('hidden');
-        docSearch.query.value = '';
-        docSearch.query.focus();
+        input.value = '';
+        input.focus();
         return true;
     }
-    const searchString = '/roos/Documentation.nsf/webDocs?searchView&SearchFuzzy=TRUE&Query=' + encodeURI(searchPhrase);
+    const searchString = '/roos/Documentation.nsf/webDocs?searchView&SearchFuzzy=TRUE&Query=' + encodeURIComponent(searchPhrase);
     getEl('#searchFail')?.classList.add('hidden');
-    docSearch.query.value = '';
+    input.value = '';
     location.href = searchString;
     return true;
 }
@@ -495,19 +512,19 @@ function goSearch3() {
 }
 
 function goSearch4() {
-    const docSearch4 = window.document.docsSearch4;
-    const docSearch = window.document.docsSearch;
-    const searchPhrase4 = docSearch4.query.value.toString();
+    // The search box on the documentation search page (docsSearch4). Its input
+    // has been id="query" and id="query4" in different versions of the form.
+    const input = findSearchInput('docsSearch4', ['query4', 'query']);
+    if (!input) return true;
+    const searchPhrase4 = input.value.toString();
     if (searchPhrase4 === '') {
         getEl('#searchFail4')?.classList.remove('hidden');
-        docSearch4.query.value = '';
-        docSearch4.query.focus();
+        input.value = '';
+        input.focus();
         return true;
     }
-    const searchString4 = '/roos/Documentation.nsf/webDocs?searchView&SearchFuzzy=TRUE&Query=' + encodeURI(searchPhrase4);
+    const searchString4 = '/roos/Documentation.nsf/webDocs?searchView&SearchFuzzy=TRUE&Query=' + encodeURIComponent(searchPhrase4);
     getEl('#searchFail4')?.classList.add('hidden');
-    docSearch4.query.value = searchPhrase4;
-    docSearch.query.value = searchPhrase4;
     getEl('#documentSearch')?.classList.add('active');
     location.href = searchString4;
     return true;
